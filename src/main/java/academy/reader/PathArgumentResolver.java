@@ -7,64 +7,66 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PathArgumentResolver {
+
     public List<LogReader> resolvePathArguments(String path) throws IOException {
-        List<LogReader> logReaders = new ArrayList<>();
         if (path == null) {
             throw new IllegalArgumentException("path is null");
         }
+
+        List<LogReader> result = new ArrayList<>();
+
         if (isUri(path)) {
-            logReaders.add(new RemoteFileReader(path));
-            return logReaders;
+            result.add(new RemoteFileReader(path));
         } else {
-            logReaders.addAll(resolveLocal(path));
+            result.addAll(resolveLocal(path));
         }
-        return logReaders;
+
+        return result;
     }
 
-    public boolean isUri(String urlString) {
+    private boolean isUri(String urlString) {
         try {
             URI uri = new URI(urlString);
-            String scheme = uri.getScheme();
-            return "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme);
+            return "http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme());
         } catch (URISyntaxException e) {
             return false;
         }
     }
 
-    private List<LogReader> resolveLocal(String path) throws IOException {
-        int slashIndex = path.lastIndexOf('/');
-        String dirPart;
-        String filePattern;
-        if (slashIndex == -1) {
-            dirPart = ".";
-            filePattern = path;
+    private List<LogReader> resolveLocal(String pathPattern) throws IOException {
+        int slashIdx = pathPattern.lastIndexOf('/');
+        String dir;
+        String pattern;
+
+        if (slashIdx == -1) {
+            dir = ".";
+            pattern = pathPattern;
         } else {
-            dirPart = path.substring(0, slashIndex);
-            filePattern = path.substring(slashIndex + 1);
+            dir = pathPattern.substring(0, slashIdx);
+            pattern = pathPattern.substring(slashIdx + 1);
         }
 
-        Path parentPath = Path.of(dirPart).toAbsolutePath().normalize();
+        Path directory = Paths.get(dir).toAbsolutePath().normalize();
         List<LogReader> readers = new ArrayList<>();
 
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(parentPath, filePattern)) {
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory, pattern)) {
             for (Path entry : stream) {
 
                 if (!Files.isRegularFile(entry)) {
                     continue;
                 }
 
-                Path normalized = entry.toAbsolutePath().normalize();
-
-                readers.add(new LocalFileReader(normalized));
+                readers.add(new LocalFileReader(entry));
             }
         }
 
         if (readers.isEmpty()) {
-            throw new NoSuchFileException("no files match pattern: " + path);
+            throw new NoSuchFileException("no files match pattern: " + pathPattern);
         }
 
         return readers;
