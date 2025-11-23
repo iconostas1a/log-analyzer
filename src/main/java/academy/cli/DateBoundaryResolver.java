@@ -21,7 +21,7 @@ public class DateBoundaryResolver {
             try (var logLines = reader.readLogs()) {
                 LocalDate minDateInFile = logLines.map(parser::parse)
                         .filter(Optional::isPresent)
-                        .map(opt -> opt.get().timeLocal().toLocalDate())
+                        .map(opt -> opt.orElseThrow().timeLocal().toLocalDate())
                         .min(LocalDate::compareTo)
                         .orElse(null);
 

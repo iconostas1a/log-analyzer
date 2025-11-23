@@ -9,7 +9,6 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -60,8 +59,8 @@ public class PathArgumentResolver {
     private Path extractParent(String pattern) {
         int slashIndex = pattern.lastIndexOf('/');
         if (slashIndex == -1) {
-            return Paths.get(".");
+            return Path.of(".");
         }
-        return Paths.get(pattern.substring(0, slashIndex));
+        return Path.of(pattern.substring(0, slashIndex));
     }
 }
