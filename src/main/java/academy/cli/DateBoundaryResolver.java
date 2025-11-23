@@ -19,12 +19,11 @@ public class DateBoundaryResolver {
 
         for (LogReader reader : readers) {
             try (var logLines = reader.readLogs()) {
-                LocalDate minDateInFile = logLines
-                    .map(parser::parse)
-                    .filter(Optional::isPresent)
-                    .map(opt -> opt.get().timeLocal().toLocalDate())
-                    .min(LocalDate::compareTo)
-                    .orElse(null);
+                LocalDate minDateInFile = logLines.map(parser::parse)
+                        .filter(Optional::isPresent)
+                        .map(opt -> opt.get().timeLocal().toLocalDate())
+                        .min(LocalDate::compareTo)
+                        .orElse(null);
 
                 if (minDateInFile != null) {
                     if (firstAvailableDate == null || minDateInFile.isBefore(firstAvailableDate)) {
@@ -37,4 +36,3 @@ public class DateBoundaryResolver {
         return firstAvailableDate;
     }
 }
-

@@ -18,40 +18,37 @@ public class JsonReportOutput implements ReportOutput {
     private final ObjectMapper objectMapper;
 
     public JsonReportOutput() {
-        this.objectMapper = new ObjectMapper()
-            .registerModule(new JavaTimeModule())
-            .enable(SerializationFeature.INDENT_OUTPUT);
+        this.objectMapper =
+                new ObjectMapper().registerModule(new JavaTimeModule()).enable(SerializationFeature.INDENT_OUTPUT);
     }
 
     @Override
     public String format(StatisticsResult statisticsResult) {
         try {
             List<String> fileNames = statisticsResult.files().stream()
-                .map(fullPath -> {
-                    Path path = Path.of(fullPath);
-                    return path.getFileName().toString();
-                })
-                .toList();
+                    .map(fullPath -> {
+                        Path path = Path.of(fullPath);
+                        return path.getFileName().toString();
+                    })
+                    .toList();
 
             ResponseSizeInfo responseSizeInfo = new ResponseSizeInfo(
-                statisticsResult.averageResponseSize(),
-                statisticsResult.maxResponseSize(),
-                statisticsResult.p95ResponseSize()
-            );
+                    statisticsResult.averageResponseSize(),
+                    statisticsResult.maxResponseSize(),
+                    statisticsResult.p95ResponseSize());
 
             List<ResponseCodeInfo> responseCodes = statisticsResult.responseCodeCounts().entrySet().stream()
-                .sorted((e1, e2) -> Long.compare(e2.getValue(), e1.getValue()))
-                .map(entry -> new ResponseCodeInfo(entry.getKey(), entry.getValue()))
-                .toList();
+                    .sorted((e1, e2) -> Long.compare(e2.getValue(), e1.getValue()))
+                    .map(entry -> new ResponseCodeInfo(entry.getKey(), entry.getValue()))
+                    .toList();
 
             List<DateInfoJson> requestsPerDate = statisticsResult.requestsPerDate().stream()
-                .map(dateInfo -> new DateInfoJson(
-                    dateInfo.date().toString(),
-                    capitalizeFirst(dateInfo.weekday()),
-                    dateInfo.totalRequestsCountPerDate(),
-                    dateInfo.totalRequestsPercentage()
-                ))
-                .toList();
+                    .map(dateInfo -> new DateInfoJson(
+                            dateInfo.date().toString(),
+                            capitalizeFirst(dateInfo.weekday()),
+                            dateInfo.totalRequestsCountPerDate(),
+                            dateInfo.totalRequestsPercentage()))
+                    .toList();
 
             List<String> uniqueProtocols = new ArrayList<>(statisticsResult.uniqueProtocols());
             uniqueProtocols.sort((a, b) -> {
@@ -61,14 +58,13 @@ public class JsonReportOutput implements ReportOutput {
             });
 
             JsonOutput jsonOutput = new JsonOutput(
-                fileNames,
-                statisticsResult.totalRequestsCount(),
-                responseSizeInfo,
-                statisticsResult.topResources(),
-                responseCodes,
-                requestsPerDate,
-                uniqueProtocols
-            );
+                    fileNames,
+                    statisticsResult.totalRequestsCount(),
+                    responseSizeInfo,
+                    statisticsResult.topResources(),
+                    responseCodes,
+                    requestsPerDate,
+                    uniqueProtocols);
 
             return objectMapper.writeValueAsString(jsonOutput);
         } catch (JsonProcessingException e) {

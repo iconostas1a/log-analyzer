@@ -14,14 +14,15 @@ import java.util.regex.Pattern;
 public class NginxLogParser {
     private static final Logger LOGGER = Logger.getLogger(NginxLogParser.class.getName());
 
-    private static final Pattern LOG_PATTERN = Pattern.compile("^(?<remoteAddr>\\S+)\\s+-\\s+(?<remoteUser>\\S+)\\s+" +
-        "\\[(?<timeLocal>[^]]+)]\\s+" +
-        "\"(?<method>\\S+)\\s+(?<resource>\\S+)(?:\\s+(?<protocol>\\S+))?\"\\s+" +
-        "(?<status>\\d{3})\\s+" +
-        "(?<bodyBytesSent>\\d+)\\s+" +
-        "\"(?<referer>[^\"]*)\"\\s+" +
-        "\"(?<userAgent>[^\"]*)\"$");
-    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
+    private static final Pattern LOG_PATTERN =
+            Pattern.compile("^(?<remoteAddr>\\S+)\\s+-\\s+(?<remoteUser>\\S+)\\s+" + "\\[(?<timeLocal>[^]]+)]\\s+"
+                    + "\"(?<method>\\S+)\\s+(?<resource>\\S+)(?:\\s+(?<protocol>\\S+))?\"\\s+"
+                    + "(?<status>\\d{3})\\s+"
+                    + "(?<bodyBytesSent>\\d+)\\s+"
+                    + "\"(?<referer>[^\"]*)\"\\s+"
+                    + "\"(?<userAgent>[^\"]*)\"$");
+    private static final DateTimeFormatter TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
 
     public Optional<LogEntry> parse(String log) {
         if (log == null || log.isBlank()) {
@@ -72,17 +73,16 @@ public class NginxLogParser {
             return Optional.empty();
         }
         LogEntry logEntry = new LogEntry(
-            remoteAddr,
-            remoteUser,
-            localDateTime,
-            method,
-            resource,
-            protocol,
-            status,
-            bodyBytesSent,
-            referer,
-            userAgent
-        );
+                remoteAddr,
+                remoteUser,
+                localDateTime,
+                method,
+                resource,
+                protocol,
+                status,
+                bodyBytesSent,
+                referer,
+                userAgent);
         return Optional.of(logEntry);
     }
 }

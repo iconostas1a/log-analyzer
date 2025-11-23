@@ -12,8 +12,6 @@ import academy.parsing.NginxLogParser;
 import academy.reader.LogReader;
 import academy.reader.PathArgumentResolver;
 import academy.statistics.StatisticCollector;
-import picocli.CommandLine;
-import picocli.CommandLine.Command;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -21,6 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Callable;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
 
 @Command(name = "Application Example", version = "Example 1.0", mixinStandardHelpOptions = true)
 public class Application implements Callable<Integer> {
