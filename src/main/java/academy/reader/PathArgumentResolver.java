@@ -39,13 +39,14 @@ public class PathArgumentResolver {
 
     private List<LogReader> resolveLocal(String path) throws IOException {
         PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + path);
-        Path parentPath = extractParent(path);
+        Path parentPath = extractParent(path).toAbsolutePath().normalize();
         List<LogReader> logReaders = new ArrayList<>();
 
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(parentPath)) {
             for (Path entry : stream) {
-                if (matcher.matches(entry)) {
-                    logReaders.add(new LocalFileReader(entry));
+                Path absoluteEntry = entry.toAbsolutePath().normalize();
+                if (matcher.matches(absoluteEntry)) {
+                    logReaders.add(new LocalFileReader(absoluteEntry));
                 }
             }
         }
