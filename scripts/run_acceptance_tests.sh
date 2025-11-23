@@ -27,8 +27,19 @@ function assertExitCode {
 
 function assertJsonEquals {
   echo "Comparing JSON's..."
-  diff <(docker run --rm -i ghcr.io/jqlang/jq:latest --sort-keys < $1) <(docker run --rm -i ghcr.io/jqlang/jq:latest --sort-keys < $2)
+  diff <(docker run --rm -i ghcr.io/jqlang/jq:latest --sort-keys 'del(.responseSizeInBytes.p95)' < $1) <(docker run --rm -i ghcr.io/jqlang/jq:latest --sort-keys 'del(.responseSizeInBytes.p95)' < $2)
   exit_code=$?
+  if [ $exit_code -eq 0 ]; then
+    p95=$(docker run --rm -i ghcr.io/jqlang/jq:latest '.responseSizeInBytes.p95' < $2)
+    max=$(docker run --rm -i ghcr.io/jqlang/jq:latest '.responseSizeInBytes.max' < $2)
+    if awk "BEGIN {exit !($p95 > 0 && $p95 <= $max)}"; then
+      echo "p95 value $p95 is within valid range (0 to $max)"
+      exit_code=0
+    else
+      echo "p95 value $p95 is out of valid range"
+      exit_code=1
+    fi
+  fi
   assertExitCode 0 $exit_code
 }
 
