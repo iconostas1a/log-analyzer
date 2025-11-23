@@ -55,12 +55,15 @@ public class PathArgumentResolver {
 
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory, pattern)) {
             for (Path entry : stream) {
-
                 if (!Files.isRegularFile(entry)) {
                     continue;
                 }
-
-                readers.add(new LocalFileReader(entry));
+                
+                Path absoluteEntry = entry.isAbsolute() 
+                    ? entry.normalize() 
+                    : directory.resolve(entry).normalize();
+                
+                readers.add(new LocalFileReader(absoluteEntry));
             }
         }
 
