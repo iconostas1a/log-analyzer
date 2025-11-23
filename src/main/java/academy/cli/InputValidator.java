@@ -22,12 +22,10 @@ public class InputValidator {
             boolean isUrl = p.startsWith("http://") || p.startsWith("https://");
 
             boolean hasWildcard = p.contains("*") || p.contains("?");
-            if (!isUrl) {
-                if (!hasWildcard) {
-                    Path file = Path.of(p);
-                    if (!Files.exists(file)) {
-                        throw new IllegalArgumentException("local file isn't found: " + p);
-                    }
+            if (!isUrl && !hasWildcard) {
+                Path file = Path.of(p);
+                if (!Files.exists(file)) {
+                    throw new IllegalArgumentException("local file isn't found: " + p);
                 }
             }
         }
@@ -57,10 +55,8 @@ public class InputValidator {
     }
 
     private void validateDates(LocalDate from, LocalDate to) {
-        if (from != null && to != null) {
-            if (!from.isBefore(to) && !from.equals(to)) {
-                throw new IllegalArgumentException("--from must be < --to");
-            }
+        if (from != null && to != null && !from.isBefore(to) && !from.equals(to)) {
+            throw new IllegalArgumentException("--from must be < --to");
         }
     }
 }

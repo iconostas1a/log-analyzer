@@ -25,10 +25,8 @@ public class DateBoundaryResolver {
                         .min(LocalDate::compareTo)
                         .orElse(null);
 
-                if (minDateInFile != null) {
-                    if (firstAvailableDate == null || minDateInFile.isBefore(firstAvailableDate)) {
-                        firstAvailableDate = minDateInFile;
-                    }
+                if (minDateInFile != null && (firstAvailableDate == null || minDateInFile.isBefore(firstAvailableDate))) {
+                    firstAvailableDate = minDateInFile;
                 }
             }
         }
