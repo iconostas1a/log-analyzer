@@ -7,7 +7,6 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -51,7 +50,7 @@ public class PathArgumentResolver {
             pattern = pathPattern.substring(slashIdx + 1);
         }
 
-        Path directory = Paths.get(dir).toAbsolutePath().normalize();
+        Path directory = Path.of(dir).toAbsolutePath().normalize();
         List<LogReader> readers = new ArrayList<>();
 
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory, pattern)) {
