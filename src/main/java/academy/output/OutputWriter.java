@@ -6,7 +6,6 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 
 public class OutputWriter {
@@ -26,7 +25,7 @@ public class OutputWriter {
         }
         Path dir = outputPath.getParent();
         if (dir == null) {
-            dir = Paths.get(".");
+            dir = Path.of(".");
         }
         if (!Files.exists(dir)) {
             throw new NoSuchFileException("Output directory doesn't exist: " + dir);

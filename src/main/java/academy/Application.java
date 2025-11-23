@@ -69,7 +69,7 @@ public class Application implements Callable<Integer> {
                     logLines.forEach(line -> {
                         Optional<LogEntry> logEntryOpt = parser.parse(line.trim());
                         if (logEntryOpt.isPresent()) {
-                            LogEntry logEntry = logEntryOpt.get();
+                            LogEntry logEntry = logEntryOpt.orElseThrow();
                             LocalDate entryDate = logEntry.timeLocal().toLocalDate();
                             LocalDate effectiveFrom;
                             if (from != null) {
