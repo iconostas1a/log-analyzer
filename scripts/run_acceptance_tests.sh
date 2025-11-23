@@ -48,9 +48,9 @@ function verifyAllTestsPassed {
 
 function runTest {
  expected_exit_code="$3"
- echo "Test [№${testNumber}][$1]: $2; expected exit code: $expected_exit_code;"
+ echo "Test [№${testNumber}][$1]: $2; expected exit code: $expected_exit_code; args: ${*:4};"
  shift 3
- docker run --rm -v $(pwd)/scripts/data:/tmp/data logs-app:$tag "$@"
+ docker run --rm -v $(pwd)/scripts/data:/tmp/data logs-app:$tag -- "$@"
 
  exit_code=$?
  assertExitCode $expected_exit_code $exit_code
@@ -103,7 +103,7 @@ runTest "negative" "unsupported parameter is present" 2 \
   -p /tmp/data/input/file2.txt -f json -o /tmp/data/output/output14.json --custom=argument
 
 runTest "positive" "properly calculate statistics from multiple local files" 0 \
-  -p /tmp/data/input/logs/*.txt -f json -o /tmp/data/output/stats.json
+  -p '/tmp/data/input/logs/*.txt' -f json -o /tmp/data/output/stats.json
 
 assertJsonEquals ./scripts/data/output/expected.json ./scripts/data/output/stats.json
 
