@@ -47,5 +47,4 @@ public class OutputWriter {
         String report = formatter.format(statisticsResult);
         Files.writeString(outputPath, report, StandardOpenOption.CREATE_NEW);
     }
-
 }

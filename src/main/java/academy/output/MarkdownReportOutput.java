@@ -15,33 +15,37 @@ public class MarkdownReportOutput implements ReportOutput {
         stringBuilder.append("#### Общая информация\n\n");
         stringBuilder.append("|        Метрика        |     Значение |\n");
         stringBuilder.append("|:---------------------:|-------------:|\n");
-        stringBuilder.append("|  Количество запросов  | ")
-            .append(statisticsResult.totalRequestsCount())
-            .append(" |\n");
+        stringBuilder
+                .append("|  Количество запросов  | ")
+                .append(statisticsResult.totalRequestsCount())
+                .append(" |\n");
 
-        stringBuilder.append("| Средний размер ответа | ")
-            .append(String.format("%.2fb", statisticsResult.averageResponseSize()))
-            .append(" |\n");
+        stringBuilder
+                .append("| Средний размер ответа | ")
+                .append(String.format("%.2fb", statisticsResult.averageResponseSize()))
+                .append(" |\n");
 
-        stringBuilder.append("| Максимальный ответ    | ")
-            .append(String.format("%.2fb", statisticsResult.maxResponseSize()))
-            .append(" |\n");
+        stringBuilder
+                .append("| Максимальный ответ    | ")
+                .append(String.format("%.2fb", statisticsResult.maxResponseSize()))
+                .append(" |\n");
 
-        stringBuilder.append("|  95p размера ответа   | ")
-            .append(String.format("%.2fb", statisticsResult.p95ResponseSize()))
-            .append(" |\n\n");
-
+        stringBuilder
+                .append("|  95p размера ответа   | ")
+                .append(String.format("%.2fb", statisticsResult.p95ResponseSize()))
+                .append(" |\n\n");
 
         List<ResourceInfo> resources = statisticsResult.topResources();
         stringBuilder.append("#### Запрашиваемые ресурсы\n\n");
         stringBuilder.append("|     Ресурс      | Количество |\n");
         stringBuilder.append("|:---------------:|-----------:|\n");
         for (ResourceInfo r : resources) {
-            stringBuilder.append("| `")
-                .append(r.resource())
-                .append("` | ")
-                .append(r.totalRequestsCount())
-                .append(" |\n");
+            stringBuilder
+                    .append("| `")
+                    .append(r.resource())
+                    .append("` | ")
+                    .append(r.totalRequestsCount())
+                    .append(" |\n");
         }
         stringBuilder.append("\n");
 
@@ -50,9 +54,8 @@ public class MarkdownReportOutput implements ReportOutput {
             stringBuilder.append("#### Коды ответа\n\n");
             stringBuilder.append("| Код | Количество |\n");
             stringBuilder.append("|:---:|-----------:|\n");
-            codes.entrySet().stream()
-                .sorted(Map.Entry.comparingByKey())
-                .forEach(e -> stringBuilder.append("| ")
+            codes.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e -> stringBuilder
+                    .append("| ")
                     .append(e.getKey())
                     .append(" | ")
                     .append(e.getValue())
@@ -66,15 +69,16 @@ public class MarkdownReportOutput implements ReportOutput {
             stringBuilder.append("|:----------:|:-----------:|----------------:|---------------:|\n");
 
             for (DateInfo d : dates) {
-                stringBuilder.append("| ")
-                    .append(d.date())
-                    .append(" | ")
-                    .append(d.weekday())
-                    .append(" | ")
-                    .append(d.totalRequestsCountPerDate())
-                    .append(" | ")
-                    .append(String.format("%.2f", d.totalRequestsPercentage()))
-                    .append(" |\n");
+                stringBuilder
+                        .append("| ")
+                        .append(d.date())
+                        .append(" | ")
+                        .append(d.weekday())
+                        .append(" | ")
+                        .append(d.totalRequestsCountPerDate())
+                        .append(" | ")
+                        .append(String.format("%.2f", d.totalRequestsPercentage()))
+                        .append(" |\n");
             }
             stringBuilder.append("\n");
         }
@@ -90,6 +94,7 @@ public class MarkdownReportOutput implements ReportOutput {
 
         return stringBuilder.toString();
     }
+
     public String getExtension() {
         return ".md";
     }

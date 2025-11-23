@@ -34,9 +34,7 @@ public class RemoteFileReader implements LogReader {
         String path = uri.getPath();
         String ext = extractExtension(path);
         if (!SUPPORTED_EXTENSIONS.contains(ext)) {
-            throw new IllegalArgumentException(
-                "unsupported file extension: " + ext
-            );
+            throw new IllegalArgumentException("unsupported file extension: " + ext);
         }
 
         this.httpClient = HttpClient.newHttpClient();
@@ -46,6 +44,7 @@ public class RemoteFileReader implements LogReader {
     public String getFileName() {
         return uri.toString();
     }
+
     private static String extractExtension(String path) {
         if (path == null || path.isEmpty()) {
             return "";
@@ -59,10 +58,7 @@ public class RemoteFileReader implements LogReader {
 
     @Override
     public Stream<String> readLogs() throws IOException {
-        HttpRequest request = HttpRequest.newBuilder()
-            .uri(uri)
-            .GET()
-            .build();
+        HttpRequest request = HttpRequest.newBuilder().uri(uri).GET().build();
 
         HttpResponse<InputStream> response;
         try {
@@ -82,9 +78,7 @@ public class RemoteFileReader implements LogReader {
         }
 
         InputStream bodyStream = response.body();
-        BufferedReader reader = new BufferedReader(
-            new InputStreamReader(bodyStream, StandardCharsets.UTF_8)
-        );
+        BufferedReader reader = new BufferedReader(new InputStreamReader(bodyStream, StandardCharsets.UTF_8));
 
         Stream<String> baseStream = reader.lines();
 

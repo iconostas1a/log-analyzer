@@ -31,7 +31,6 @@ public class InputValidator {
                 }
             }
         }
-
     }
 
     private void validateOutput(Path output) {

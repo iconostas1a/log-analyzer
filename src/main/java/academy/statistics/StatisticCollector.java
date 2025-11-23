@@ -24,7 +24,6 @@ public class StatisticCollector {
     private final Map<Integer, Integer> responseCodeCounts;
     private final Set<String> uniqueProtocols;
 
-
     public StatisticCollector() {
         totalRequestsCount = 0;
         responseSizeInBytes = 0;
@@ -90,10 +89,10 @@ public class StatisticCollector {
 
     public List<ResourceInfo> getTopResources(int limit) {
         return resourceCounts.entrySet().stream()
-            .sorted((e1, e2) -> Integer.compare(e2.getValue(), e1.getValue()))
-            .limit(limit)
-            .map(e -> new ResourceInfo(e.getKey(), e.getValue()))
-            .toList();
+                .sorted((e1, e2) -> Integer.compare(e2.getValue(), e1.getValue()))
+                .limit(limit)
+                .map(e -> new ResourceInfo(e.getKey(), e.getValue()))
+                .toList();
     }
 
     public List<ResourceInfo> getTop10Resources() {
@@ -102,21 +101,16 @@ public class StatisticCollector {
 
     public List<DateInfo> getRequestsPerDatePercent() {
         return requestsPerDate.entrySet().stream()
-            .sorted(Map.Entry.comparingByKey())
-            .map(e -> {
-                LocalDate date = e.getKey();
-                int count = e.getValue();
-                double percent = (double) count / totalRequestsCount * 100.0;
-                percent = Math.round(percent * 100.0) / 100.0;
+                .sorted(Map.Entry.comparingByKey())
+                .map(e -> {
+                    LocalDate date = e.getKey();
+                    int count = e.getValue();
+                    double percent = (double) count / totalRequestsCount * 100.0;
+                    percent = Math.round(percent * 100.0) / 100.0;
 
-                return new DateInfo(
-                    date,
-                    date.getDayOfWeek().name(),
-                    count,
-                    percent
-                );
-            })
-            .collect(Collectors.toList());
+                    return new DateInfo(date, date.getDayOfWeek().name(), count, percent);
+                })
+                .collect(Collectors.toList());
     }
 
     private static double roundToTwoDecimals(double value) {
@@ -129,23 +123,18 @@ public class StatisticCollector {
         double p95 = roundToTwoDecimals(get95Percentile());
 
         Map<Integer, Long> responseCodeCountsMap = responseCodeCounts.entrySet().stream()
-            .collect(Collectors.toMap(
-                Map.Entry::getKey,
-                e -> (long) e.getValue()
-            ));
+                .collect(Collectors.toMap(Map.Entry::getKey, e -> (long) e.getValue()));
 
         return new StatisticsResult(
-            fileNames,
-            totalRequestsCount,
-            responseSizeInBytes,
-            averageSize,
-            maxSize,
-            p95,
-            getTop10Resources(),
-            responseCodeCountsMap,
-            getRequestsPerDatePercent(),
-            uniqueProtocols
-        );
+                fileNames,
+                totalRequestsCount,
+                responseSizeInBytes,
+                averageSize,
+                maxSize,
+                p95,
+                getTop10Resources(),
+                responseCodeCountsMap,
+                getRequestsPerDatePercent(),
+                uniqueProtocols);
     }
-
 }

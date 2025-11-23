@@ -22,8 +22,7 @@ public class PathArgumentResolver {
         if (isUri(path)) {
             logReaders.add(new RemoteFileReader(path));
             return logReaders;
-        }
-        else {
+        } else {
             logReaders.addAll(resolveLocal(path));
         }
         return logReaders;
@@ -38,6 +37,7 @@ public class PathArgumentResolver {
             return false;
         }
     }
+
     private List<LogReader> resolveLocal(String path) throws IOException {
         PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + path);
         Path parentPath = extractParent(path);
@@ -55,8 +55,8 @@ public class PathArgumentResolver {
         }
 
         return logReaders;
-
     }
+
     private Path extractParent(String pattern) {
         int slashIndex = pattern.lastIndexOf('/');
         if (slashIndex == -1) {
