@@ -14,17 +14,19 @@ public class LocalFileReader implements LogReader {
         if (path == null) {
             throw new IllegalArgumentException("path is null");
         }
-        this.path = path.toAbsolutePath().normalize();
+        Path normalizedPath = path.toAbsolutePath().normalize();
 
-        if (!Files.exists(this.path)) {
-            throw new NoSuchFileException(this.path.toString());
+        if (!Files.exists(normalizedPath)) {
+            throw new NoSuchFileException(normalizedPath.toString());
         }
-        if (!Files.isRegularFile(this.path)) {
-            throw new IllegalArgumentException("path is not a regular file: " + this.path);
+        if (!Files.isRegularFile(normalizedPath)) {
+            throw new IllegalArgumentException("path is not a regular file: " + normalizedPath);
         }
-        if (!Files.isReadable(this.path)) {
-            throw new IOException("file is not readable: " + this.path);
+        if (!Files.isReadable(normalizedPath)) {
+            throw new IOException("file is not readable: " + normalizedPath);
         }
+        
+        this.path = normalizedPath;
     }
 
     @Override

@@ -38,7 +38,14 @@ public class OutputWriter {
         }
 
         String expectedExt = formatter.getExtension();
-        String fileName = outputPath.getFileName().toString();
+        if (expectedExt == null) {
+            throw new IllegalArgumentException("formatter extension is null");
+        }
+        Path fileNamePath = outputPath.getFileName();
+        if (fileNamePath == null) {
+            throw new IllegalArgumentException("output path has no file name");
+        }
+        String fileName = fileNamePath.toString();
         if (!fileName.endsWith(expectedExt)) {
             throw new IllegalArgumentException("output file extension isn't supported");
         }

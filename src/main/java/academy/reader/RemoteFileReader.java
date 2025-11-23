@@ -23,20 +23,22 @@ public class RemoteFileReader implements LogReader {
         if (urlString == null) {
             throw new IllegalArgumentException("urlString is null");
         }
+        URI parsedUri;
         try {
-            uri = new URI(urlString);
+            parsedUri = new URI(urlString);
         } catch (URISyntaxException e) {
             throw new IllegalArgumentException("invalid URL: " + urlString, e);
         }
-        if (!"http".equalsIgnoreCase(uri.getScheme())) {
+        if (!"http".equalsIgnoreCase(parsedUri.getScheme())) {
             throw new IllegalArgumentException("only http URL are supported: " + urlString);
         }
-        String path = uri.getPath();
+        String path = parsedUri.getPath();
         String ext = extractExtension(path);
         if (!SUPPORTED_EXTENSIONS.contains(ext)) {
             throw new IllegalArgumentException("unsupported file extension: " + ext);
         }
 
+        this.uri = parsedUri;
         this.httpClient = HttpClient.newHttpClient();
     }
 
@@ -85,6 +87,10 @@ public class RemoteFileReader implements LogReader {
         return baseStream.onClose(() -> {
             try {
                 reader.close();
+            } catch (IOException ignored) {
+            }
+            try {
+                bodyStream.close();
             } catch (IOException ignored) {
             }
         });
