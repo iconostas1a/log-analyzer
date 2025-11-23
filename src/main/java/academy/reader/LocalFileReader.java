@@ -10,32 +10,31 @@ public class LocalFileReader implements LogReader {
 
     private final Path path;
 
-    public LocalFileReader(Path path) throws IOException {
+    public LocalFileReader(Path path) {
         if (path == null) {
             throw new IllegalArgumentException("path is null");
         }
-        Path normalizedPath = path.toAbsolutePath().normalize();
-
-        if (!Files.exists(normalizedPath)) {
-            throw new NoSuchFileException(normalizedPath.toString());
-        }
-        if (!Files.isRegularFile(normalizedPath)) {
-            throw new IllegalArgumentException("path is not a regular file: " + normalizedPath);
-        }
-        if (!Files.isReadable(normalizedPath)) {
-            throw new IOException("file is not readable: " + normalizedPath);
-        }
-
-        this.path = normalizedPath;
+        this.path = path.toAbsolutePath().normalize();
     }
 
     @Override
     public Stream<String> readLogs() throws IOException {
+
+        if (!Files.exists(path)) {
+            throw new NoSuchFileException(path.toString());
+        }
+        if (!Files.isRegularFile(path)) {
+            throw new IOException("path is not a regular file: " + path);
+        }
+        if (!Files.isReadable(path)) {
+            throw new IOException("file is not readable: " + path);
+        }
+
         return Files.lines(path);
     }
 
     @Override
     public String getFileName() {
-        return path.toString();
+        return path.getFileName().toString();
     }
 }
