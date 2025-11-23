@@ -4,11 +4,9 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.DirectoryStream;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.nio.file.PathMatcher;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,34 +36,37 @@ public class PathArgumentResolver {
     }
 
     private List<LogReader> resolveLocal(String path) throws IOException {
-        Path parentPath = extractParent(path).toAbsolutePath().normalize();
-        PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + path);
-        List<LogReader> logReaders = new ArrayList<>();
+        int slashIndex = path.lastIndexOf('/');
+        String dirPart;
+        String filePattern;
+        if (slashIndex == -1) {
+            dirPart = ".";
+            filePattern = path;
+        } else {
+            dirPart = path.substring(0, slashIndex);
+            filePattern = path.substring(slashIndex + 1);
+        }
 
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(parentPath)) {
+        Path parentPath = Path.of(dirPart).toAbsolutePath().normalize();
+        List<LogReader> readers = new ArrayList<>();
+
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(parentPath, filePattern)) {
             for (Path entry : stream) {
-                if (Files.isRegularFile(entry)) {
-                    Path absoluteEntry = entry.isAbsolute()
-                            ? entry.normalize()
-                            : parentPath.resolve(entry).normalize();
-                    if (matcher.matches(absoluteEntry)) {
-                        logReaders.add(new LocalFileReader(absoluteEntry));
-                    }
+
+                if (!Files.isRegularFile(entry)) {
+                    continue;
                 }
+
+                Path normalized = entry.toAbsolutePath().normalize();
+
+                readers.add(new LocalFileReader(normalized));
             }
         }
-        if (logReaders.isEmpty()) {
-            throw new NoSuchFileException("no files match pattern");
+
+        if (readers.isEmpty()) {
+            throw new NoSuchFileException("no files match pattern: " + path);
         }
 
-        return logReaders;
-    }
-
-    private Path extractParent(String pattern) {
-        int slashIndex = pattern.lastIndexOf('/');
-        if (slashIndex == -1) {
-            return Path.of(".");
-        }
-        return Path.of(pattern.substring(0, slashIndex));
+        return readers;
     }
 }
