@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 public class LocalFileReader implements LogReader {
@@ -35,6 +36,7 @@ public class LocalFileReader implements LogReader {
 
     @Override
     public String getFileName() {
-        return path.getFileName().toString();
+        Path fileName = path.getFileName();
+        return Objects.requireNonNullElse(fileName, path).toString();
     }
 }
