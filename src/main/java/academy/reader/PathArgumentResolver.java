@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.DirectoryStream;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.PathMatcher;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,20 +42,21 @@ public class PathArgumentResolver {
     private List<LogReader> resolveLocal(String pathPattern) throws IOException {
         int slashIdx = pathPattern.lastIndexOf('/');
         String dir;
-        String pattern;
+        String fileNamePattern;
 
         if (slashIdx == -1) {
             dir = ".";
-            pattern = pathPattern;
+            fileNamePattern = pathPattern;
         } else {
             dir = pathPattern.substring(0, slashIdx);
-            pattern = pathPattern.substring(slashIdx + 1);
+            fileNamePattern = pathPattern.substring(slashIdx + 1);
         }
 
         Path directory = Path.of(dir).toAbsolutePath().normalize();
+        PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + pathPattern);
         List<LogReader> readers = new ArrayList<>();
 
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory, pattern)) {
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory, fileNamePattern)) {
             for (Path entry : stream) {
                 if (!Files.isRegularFile(entry)) {
                     continue;
@@ -63,7 +66,9 @@ public class PathArgumentResolver {
                         ? entry.normalize()
                         : directory.resolve(entry).normalize();
 
-                readers.add(new LocalFileReader(absoluteEntry));
+                if (matcher.matches(absoluteEntry)) {
+                    readers.add(new LocalFileReader(absoluteEntry));
+                }
             }
         }
 
