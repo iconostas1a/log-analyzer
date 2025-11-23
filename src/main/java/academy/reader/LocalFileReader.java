@@ -4,11 +4,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.util.logging.Logger;
 import java.util.stream.Stream;
 
 public class LocalFileReader implements LogReader {
-    private static final Logger log = Logger.getLogger(LocalFileReader.class.getName());
 
     private final Path path;
 
