@@ -43,7 +43,9 @@ public class PathArgumentResolver {
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(parentPath, fileNamePattern)) {
             for (Path entry : stream) {
                 if (Files.isRegularFile(entry)) {
-                    Path absoluteEntry = entry.isAbsolute() ? entry.normalize() : parentPath.resolve(entry).normalize();
+                    Path absoluteEntry = entry.isAbsolute()
+                            ? entry.normalize()
+                            : parentPath.resolve(entry).normalize();
                     logReaders.add(new LocalFileReader(absoluteEntry));
                 }
             }
