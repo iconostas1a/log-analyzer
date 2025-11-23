@@ -38,12 +38,8 @@ public class PathArgumentResolver {
     }
 
     private List<LogReader> resolveLocal(String path) throws IOException {
-        Path absolutePatternPath = Path.of(path).toAbsolutePath().normalize();
-        PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + absolutePatternPath);
-        Path parentPath = absolutePatternPath.getParent();
-        if (parentPath == null) {
-            parentPath = Path.of(".").toAbsolutePath().normalize();
-        }
+        Path parentPath = extractParent(path).toAbsolutePath().normalize();
+        PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + path);
         List<LogReader> logReaders = new ArrayList<>();
 
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(parentPath)) {
@@ -63,5 +59,13 @@ public class PathArgumentResolver {
         }
 
         return logReaders;
+    }
+
+    private Path extractParent(String pattern) {
+        int slashIndex = pattern.lastIndexOf('/');
+        if (slashIndex == -1) {
+            return Path.of(".");
+        }
+        return Path.of(pattern.substring(0, slashIndex));
     }
 }
