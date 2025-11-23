@@ -25,7 +25,7 @@ public class LocalFileReader implements LogReader {
         if (!Files.isReadable(normalizedPath)) {
             throw new IOException("file is not readable: " + normalizedPath);
         }
-        
+
         this.path = normalizedPath;
     }
 
