@@ -26,7 +26,9 @@ import picocli.CommandLine.Command;
 public class Application implements Callable<Integer> {
 
     public static void main(String[] args) {
-        int exitCode = new CommandLine(new Application()).execute(args);
+        CommandLine cmd = new CommandLine(new Application());
+        cmd.setUnmatchedArgumentsAllowed(false);
+        int exitCode = cmd.execute(args);
         System.exit(exitCode);
     }
 
