@@ -58,11 +58,11 @@ public class PathArgumentResolver {
                 if (!Files.isRegularFile(entry)) {
                     continue;
                 }
-                
-                Path absoluteEntry = entry.isAbsolute() 
-                    ? entry.normalize() 
-                    : directory.resolve(entry).normalize();
-                
+
+                Path absoluteEntry = entry.isAbsolute()
+                        ? entry.normalize()
+                        : directory.resolve(entry).normalize();
+
                 readers.add(new LocalFileReader(absoluteEntry));
             }
         }
