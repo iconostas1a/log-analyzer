@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.DirectoryStream;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.PathMatcher;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,14 +38,16 @@ public class PathArgumentResolver {
     }
 
     private List<LogReader> resolveLocal(String path) throws IOException {
+        PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + path);
         Path parentPath = extractParent(path).toAbsolutePath().normalize();
-        String fileNamePattern = extractFileNamePattern(path);
         List<LogReader> logReaders = new ArrayList<>();
 
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(parentPath, fileNamePattern)) {
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(parentPath)) {
             for (Path entry : stream) {
-                Path absoluteEntry = entry.toAbsolutePath().normalize();
-                logReaders.add(new LocalFileReader(absoluteEntry));
+                Path absoluteEntry = parentPath.resolve(entry).normalize();
+                if (matcher.matches(absoluteEntry)) {
+                    logReaders.add(new LocalFileReader(absoluteEntry));
+                }
             }
         }
         if (logReaders.isEmpty()) {
@@ -51,14 +55,6 @@ public class PathArgumentResolver {
         }
 
         return logReaders;
-    }
-
-    private String extractFileNamePattern(String pattern) {
-        int slashIndex = pattern.lastIndexOf('/');
-        if (slashIndex == -1) {
-            return pattern;
-        }
-        return pattern.substring(slashIndex + 1);
     }
 
     private Path extractParent(String pattern) {
