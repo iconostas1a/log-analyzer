@@ -8,7 +8,7 @@ import picocli.CommandLine;
 
 public class InputOptions {
     @CommandLine.Option(
-            names = {"--path", "--p"},
+            names = {"--path", "-p"},
             description = "path for log files",
             required = true)
     private List<String> paths;

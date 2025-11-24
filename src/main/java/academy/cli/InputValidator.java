@@ -15,18 +15,13 @@ public class InputValidator {
     }
 
     private void validatePath(List<String> paths) {
+        if (paths == null || paths.isEmpty()) {
+            throw new IllegalArgumentException("empty argument");
+        }
+
         for (String p : paths) {
             if (p == null || p.isBlank()) {
                 throw new IllegalArgumentException("empty path");
-            }
-            boolean isUrl = p.startsWith("http://") || p.startsWith("https://");
-
-            boolean hasWildcard = p.contains("*") || p.contains("?");
-            if (!isUrl && !hasWildcard) {
-                Path file = Path.of(p);
-                if (!Files.exists(file)) {
-                    throw new IllegalArgumentException("local file isn't found: " + p);
-                }
             }
         }
     }
