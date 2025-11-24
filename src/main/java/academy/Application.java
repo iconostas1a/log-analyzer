@@ -86,7 +86,7 @@ public class Application implements Callable<Integer> {
                     });
                 }
             }
-
+            fileNames.sort(String::compareTo);
             StatisticsResult statisticsResult = statisticCollector.buildStatisticsResult(fileNames);
             ReportOutput reportOutput = ReportOutputFactory.getReportOutput(format);
             OutputWriter outputWriter = new OutputWriter();
