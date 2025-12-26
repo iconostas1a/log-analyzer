@@ -21,6 +21,7 @@ public class InputValidator {
 
         validatePath(inputOptions.getPaths());
         validateOutput(inputOptions.getOutput());
+        validateFormatMatchesOutput(inputOptions.getFormat(), inputOptions.getOutput());
         LocalDate from = inputOptions.getFrom() != null ? inputOptions.getFrom().toLocalDate() : null;
         LocalDate to = inputOptions.getTo() != null ? inputOptions.getTo().toLocalDate() : null;
         validateDates(from, to);
@@ -91,6 +92,24 @@ public class InputValidator {
         if (!supported) {
             log.error("output file extension isn't supported: {}", fileName);
             throw new IllegalArgumentException("output file extension isn't supported");
+        }
+    }
+
+    private void validateFormatMatchesOutput(OutputFormat format, Path output) {
+        if (format == null || output == null) {
+            throw new IllegalArgumentException("format/output is null");
+        }
+
+        Path fileNamePath = output.getFileName();
+        if (fileNamePath == null) {
+            throw new IllegalArgumentException("output file name is missing: " + output);
+        }
+
+        String fileName = fileNamePath.toString().toLowerCase();
+        String expectedExt = "." + format.name().toLowerCase();
+
+        if (!fileName.endsWith(expectedExt)) {
+            throw new IllegalArgumentException("output file extension doesn't match format");
         }
     }
 
