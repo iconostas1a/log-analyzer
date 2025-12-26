@@ -71,6 +71,12 @@ public class InputValidator {
             throw new IllegalArgumentException("output file already exists: " + output);
         }
 
+        Path fileNamePath = output.getFileName();
+        if (fileNamePath == null) {
+            log.error("output file name is missing: {}", output);
+            throw new IllegalArgumentException("output file name is missing: " + output);
+        }
+
         String fileName = output.getFileName().toString().toLowerCase();
 
         boolean supported = false;
