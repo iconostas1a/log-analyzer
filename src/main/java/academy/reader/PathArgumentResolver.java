@@ -50,16 +50,13 @@ public class PathArgumentResolver {
 
     private List<LogReader> resolveLocal(String pathPattern) throws IOException {
         if (!containsWildcard(pathPattern)) {
-            Path path = Path.of(pathPattern).toAbsolutePath().normalize();
-            if (!Files.exists(path)) {
-                LOGGER.error("local file does not exist: {} (pattern='{}')", path, pathPattern);
-                throw new NoSuchFileException("no files match pattern: " + pathPattern);
-            }
-
-            String ext = extractExtension(
-                    path.getFileName() != null ? path.getFileName().toString() : "");
+            String ext = extractExtension(pathPattern);
             validateExtension(ext);
 
+            Path path = Path.of(pathPattern).toAbsolutePath().normalize();
+            if (!Files.exists(path)) {
+                throw new NoSuchFileException("no files match pattern: " + pathPattern);
+            }
             return List.of(new LocalFileReader(path));
         }
 
@@ -95,13 +92,13 @@ public class PathArgumentResolver {
                 }
 
                 Path absoluteEntry = entry.isAbsolute()
-                        ? entry.normalize()
-                        : directory.resolve(entry).normalize();
+                    ? entry.normalize()
+                    : directory.resolve(entry).normalize();
 
                 String ext = extractExtension(
-                        absoluteEntry.getFileName() != null
-                                ? absoluteEntry.getFileName().toString()
-                                : "");
+                    absoluteEntry.getFileName() != null
+                        ? absoluteEntry.getFileName().toString()
+                        : "");
                 validateExtension(ext);
 
                 readers.add(new LocalFileReader(absoluteEntry));
