@@ -27,14 +27,14 @@ import picocli.CommandLine.Command;
 @Command(name = "Application Example", version = "Example 1.0", mixinStandardHelpOptions = true)
 public class Application implements Callable<Integer> {
 
-    private static final Logger log = LogManager.getLogger(Application.class);
+    private static final Logger LOGGER = LogManager.getLogger(Application.class);
 
     public static void main(String[] args) {
         CommandLine cmd = new CommandLine(new Application());
         cmd.setUnmatchedArgumentsAllowed(false);
         int exitCode = cmd.execute(args);
 
-        log.info("Application finished with exitCode={}", exitCode);
+        LOGGER.info("Application finished with exitCode={}", exitCode);
         System.exit(exitCode);
     }
 
@@ -93,7 +93,7 @@ public class Application implements Callable<Integer> {
                         }
                     });
                 } catch (IOException e) {
-                    log.error("failed to read logs from source: {}", fileName, e);
+                    LOGGER.error("failed to read logs from source: {}", fileName, e);
                     throw e;
                 }
             }
@@ -103,17 +103,17 @@ public class Application implements Callable<Integer> {
             OutputWriter outputWriter = new OutputWriter();
             outputWriter.write(outputPath, reportOutput, statisticsResult);
 
-            log.info("report written to {}", outputPath);
+            LOGGER.info("report written to {}", outputPath);
             return 0;
 
         } catch (IllegalArgumentException e) {
-            log.error("invalid arguments: {}", e.getMessage(), e);
+            LOGGER.error("invalid arguments: {}", e.getMessage(), e);
             return 2;
         } catch (IOException e) {
-            log.error("I/O error: {}", e.getMessage(), e);
+            LOGGER.error("I/O error: {}", e.getMessage(), e);
             return 2;
         } catch (Exception e) {
-            log.error("unexpected error: {}", e.getMessage(), e);
+            LOGGER.error("unexpected error: {}", e.getMessage(), e);
             return 1;
         }
     }

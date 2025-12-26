@@ -11,12 +11,12 @@ import org.apache.logging.log4j.Logger;
 
 public class MarkdownReportOutput implements ReportOutput {
 
-    private static final Logger log = LogManager.getLogger(MarkdownReportOutput.class);
+    private static final Logger LOGGER = LogManager.getLogger(MarkdownReportOutput.class);
 
     @Override
     public String format(StatisticsResult statisticsResult) {
         if (statisticsResult == null) {
-            log.error("statisticsResult is null");
+            LOGGER.error("statisticsResult is null");
             throw new IllegalArgumentException("statisticsResult can't be null");
         }
         StringBuilder stringBuilder = new StringBuilder();
@@ -58,7 +58,7 @@ public class MarkdownReportOutput implements ReportOutput {
             }
             stringBuilder.append("\n");
         } else {
-            log.info("top resources section is empty)");
+            LOGGER.info("top resources section is empty)");
         }
 
         Map<Integer, Long> codes = statisticsResult.responseCodeCounts();
@@ -74,7 +74,7 @@ public class MarkdownReportOutput implements ReportOutput {
                     .append(" |\n"));
             stringBuilder.append("\n");
         } else {
-            log.info("response codes section is empty");
+            LOGGER.info("response codes section is empty");
         }
         List<DateInfo> dates = statisticsResult.requestsPerDate();
         if (dates != null && !dates.isEmpty()) {
@@ -96,7 +96,7 @@ public class MarkdownReportOutput implements ReportOutput {
             }
             stringBuilder.append("\n");
         } else {
-            log.info("skip requests-per-date section (empty)");
+            LOGGER.info("skip requests-per-date section (empty)");
         }
 
         Set<String> protocols = statisticsResult.uniqueProtocols();
@@ -109,7 +109,7 @@ public class MarkdownReportOutput implements ReportOutput {
         }
 
         String result = stringBuilder.toString();
-        log.info("Markdown report created");
+        LOGGER.info("Markdown report created");
         return result;
     }
 

@@ -17,7 +17,7 @@ import org.apache.logging.log4j.Logger;
 
 public class JsonReportOutput implements ReportOutput {
 
-    private static final Logger log = LogManager.getLogger(JsonReportOutput.class);
+    private static final Logger LOGGER = LogManager.getLogger(JsonReportOutput.class);
 
     private final ObjectMapper objectMapper;
 
@@ -29,7 +29,7 @@ public class JsonReportOutput implements ReportOutput {
     @Override
     public String format(StatisticsResult statisticsResult) {
         if (statisticsResult == null) {
-            log.error("statisticsResult is null");
+            LOGGER.error("statisticsResult is null");
             throw new IllegalArgumentException("statisticsResult can't be null");
         }
         try {
@@ -44,7 +44,7 @@ public class JsonReportOutput implements ReportOutput {
                     statisticsResult.averageResponseSize(),
                     statisticsResult.maxResponseSize(),
                     statisticsResult.p95ResponseSize());
-            log.debug(
+            LOGGER.debug(
                     "JSON: responseSizeInfo prepared (avg={}, max={}, p95={})",
                     responseSizeInfo.average(),
                     responseSizeInfo.max(),
@@ -80,14 +80,14 @@ public class JsonReportOutput implements ReportOutput {
                     uniqueProtocols);
 
             String json = objectMapper.writeValueAsString(jsonOutput);
-            log.info("JSON report is ready");
+            LOGGER.info("JSON report is ready");
             return json;
 
         } catch (JsonProcessingException e) {
-            log.error("failed to make JSON report", e);
+            LOGGER.error("failed to make JSON report", e);
             throw new IllegalStateException("failed to serialize to json", e);
         } catch (RuntimeException e) {
-            log.error("unexpected error while formatting JSON report", e);
+            LOGGER.error("unexpected error while formatting JSON report", e);
             throw e;
         }
     }

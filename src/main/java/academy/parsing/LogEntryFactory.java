@@ -7,12 +7,13 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.logging.Logger;
 import java.util.regex.Matcher;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class LogEntryFactory {
 
-    private static final Logger LOGGER = Logger.getLogger(LogEntryFactory.class.getName());
+    private static final Logger LOGGER = LogManager.getLogger(LogEntryFactory.class);
 
     private static final DateTimeFormatter TIME_FORMATTER =
             DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
@@ -47,12 +48,12 @@ public class LogEntryFactory {
         return Optional.of(new LogEntry(
                 remoteAddr,
                 remoteUser,
-                localDateTimeOpt.get(),
+                localDateTimeOpt.orElseThrow(),
                 method,
                 resource,
                 protocol,
-                statusOpt.get(),
-                bodyBytesSentOpt.get(),
+                statusOpt.orElseThrow(),
+                bodyBytesSentOpt.orElseThrow(),
                 referer,
                 userAgent));
     }
@@ -65,7 +66,7 @@ public class LogEntryFactory {
                 DateTimeFormatter altFormatter = DateTimeFormatter.ofPattern("d/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
                 return Optional.of(ZonedDateTime.parse(timeLocal, altFormatter).toLocalDateTime());
             } catch (DateTimeParseException e2) {
-                LOGGER.warning("invalid time local: " + timeLocal);
+                LOGGER.warn("invalid time local: {}", timeLocal);
                 return Optional.empty();
             }
         }
@@ -75,7 +76,7 @@ public class LogEntryFactory {
         try {
             return Optional.of(Integer.parseInt(statusString));
         } catch (NumberFormatException ex) {
-            LOGGER.warning("invalid status");
+            LOGGER.warn("invalid status: {}", statusString);
             return Optional.empty();
         }
     }
@@ -84,7 +85,7 @@ public class LogEntryFactory {
         try {
             return Optional.of(Long.parseLong(bodyBytesSentString));
         } catch (NumberFormatException e) {
-            LOGGER.warning("invalid bodyBytesSent");
+            LOGGER.warn("invalid bodyBytesSent: {}", bodyBytesSentString);
             return Optional.empty();
         }
     }

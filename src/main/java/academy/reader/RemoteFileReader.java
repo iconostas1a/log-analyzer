@@ -18,7 +18,7 @@ import org.apache.logging.log4j.Logger;
 
 public class RemoteFileReader implements LogReader {
 
-    private static final Logger log = LogManager.getLogger(RemoteFileReader.class);
+    private static final Logger LOGGER = LogManager.getLogger(RemoteFileReader.class);
 
     private final URI uri;
 
@@ -27,7 +27,7 @@ public class RemoteFileReader implements LogReader {
 
     public RemoteFileReader(String urlString) {
         if (urlString == null) {
-            log.error("urlString is null");
+            LOGGER.error("urlString is null");
             throw new IllegalArgumentException("urlString is null");
         }
 
@@ -35,20 +35,20 @@ public class RemoteFileReader implements LogReader {
         try {
             parsedUri = new URI(urlString);
         } catch (URISyntaxException e) {
-            log.error("invalid URL: {}", urlString, e);
+            LOGGER.error("invalid URL: {}", urlString, e);
             throw new IllegalArgumentException("invalid URL: " + urlString, e);
         }
 
         String scheme = parsedUri.getScheme();
         if (scheme == null || !SUPPORTED_PROTOCOLS.contains(scheme.toLowerCase())) {
-            log.error("unsupported scheme '{}' for url={}", scheme, urlString);
+            LOGGER.error("unsupported scheme '{}' for url={}", scheme, urlString);
             throw new IllegalArgumentException("only http and https URL are supported: " + urlString);
         }
 
         String path = parsedUri.getPath();
         String ext = extractExtension(path);
         if (!SUPPORTED_EXTENSIONS.contains(ext)) {
-            log.error("unsupported extension '{}' ", ext);
+            LOGGER.error("unsupported extension '{}' ", ext);
             throw new IllegalArgumentException("unsupported file extension: " + ext);
         }
 
@@ -81,22 +81,22 @@ public class RemoteFileReader implements LogReader {
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            log.error("interrupted while requesting log: {}", uri, e);
+            LOGGER.error("interrupted while requesting log: {}", uri, e);
             throw new IOException("interrupted while requesting log: " + uri, e);
         } catch (IOException e) {
-            log.error("I/O error while requesting remote log: {}", uri, e);
+            LOGGER.error("I/O error while requesting remote log: {}", uri, e);
             throw e;
         }
 
         int status = response.statusCode();
 
         if (status == 404) {
-            log.error("remote log not found (HTTP 404): {}", uri);
+            LOGGER.error("remote log not found (HTTP 404): {}", uri);
             throw new FileNotFoundException("remote log not found (HTTP 404): " + uri);
         }
 
         if (status < 200 || status >= 300) {
-            log.error("unexpected HTTP status {}", status);
+            LOGGER.error("unexpected HTTP status {}", status);
             throw new IOException("unexpected HTTP status " + status);
         }
 
@@ -109,12 +109,12 @@ public class RemoteFileReader implements LogReader {
             try {
                 reader.close();
             } catch (IOException e) {
-                log.warn("failed to close BufferedReader for uri={}", uri, e);
+                LOGGER.warn("failed to close BufferedReader for uri={}", uri, e);
             }
             try {
                 bodyStream.close();
             } catch (IOException e) {
-                log.warn("failed to close InputStream for uri={}", uri, e);
+                LOGGER.warn("failed to close InputStream for uri={}", uri, e);
             }
         });
     }

@@ -15,13 +15,13 @@ import org.apache.logging.log4j.Logger;
 
 public class PathArgumentResolver {
 
-    private static final Logger log = LogManager.getLogger(PathArgumentResolver.class);
+    private static final Logger LOGGER = LogManager.getLogger(PathArgumentResolver.class);
 
     private static final Set<String> SUPPORTED_PROTOCOLS = Set.of("http", "https");
 
     public List<LogReader> resolvePathArguments(String path) throws IOException {
         if (path == null) {
-            log.error("path is null");
+            LOGGER.error("path is null");
             throw new IllegalArgumentException("path is null");
         }
 
@@ -42,7 +42,7 @@ public class PathArgumentResolver {
             String scheme = uri.getScheme();
             return scheme != null && SUPPORTED_PROTOCOLS.contains(scheme.toLowerCase());
         } catch (URISyntaxException e) {
-            log.debug("input='{}' is not a valid URI", urlString);
+            LOGGER.debug("input='{}' is not a valid URI", urlString);
             return false;
         }
     }
@@ -51,7 +51,7 @@ public class PathArgumentResolver {
         if (!containsWildcard(pathPattern)) {
             Path path = Path.of(pathPattern).toAbsolutePath().normalize();
             if (!Files.exists(path)) {
-                log.error("local file does not exist: {} (pattern='{}')", path, pathPattern);
+                LOGGER.error("local file does not exist: {} (pattern='{}')", path, pathPattern);
                 throw new NoSuchFileException("no files match pattern: " + pathPattern);
             }
             return List.of(new LocalFileReader(path));
@@ -72,18 +72,18 @@ public class PathArgumentResolver {
         List<LogReader> readers = new ArrayList<>();
 
         if (!Files.exists(directory)) {
-            log.error("directory does not exist: {} (from pattern='{}')", directory, pathPattern);
+            LOGGER.error("directory does not exist: {} (from pattern='{}')", directory, pathPattern);
             throw new NoSuchFileException("no files match pattern: " + pathPattern);
         }
         if (!Files.isDirectory(directory)) {
-            log.error("path is not a directory: {}", directory);
+            LOGGER.error("path is not a directory: {}", directory);
             throw new IOException("path is not a directory: " + directory);
         }
 
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory, fileNamePattern)) {
             for (Path entry : stream) {
                 if (!Files.isRegularFile(entry)) {
-                    log.debug("skip non-regular file entry: {}", entry);
+                    LOGGER.debug("skip non-regular file entry: {}", entry);
                     continue;
                 }
 
@@ -94,12 +94,12 @@ public class PathArgumentResolver {
                 readers.add(new LocalFileReader(absoluteEntry));
             }
         } catch (IOException e) {
-            log.error("failed to scan directory '{}' with pattern '{}'", directory, fileNamePattern, e);
+            LOGGER.error("failed to scan directory '{}' with pattern '{}'", directory, fileNamePattern, e);
             throw e;
         }
 
         if (readers.isEmpty()) {
-            log.error("no files match pattern: {}", pathPattern);
+            LOGGER.error("no files match pattern: {}", pathPattern);
             throw new NoSuchFileException("no files match pattern: " + pathPattern);
         }
 

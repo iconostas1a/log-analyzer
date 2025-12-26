@@ -11,13 +11,13 @@ import org.apache.logging.log4j.Logger;
 
 public class AdocReportFormat implements ReportOutput {
 
-    private static final Logger log = LogManager.getLogger(AdocReportFormat.class);
+    private static final Logger LOGGER = LogManager.getLogger(AdocReportFormat.class);
 
     @Override
     public String format(StatisticsResult statisticsResult) {
 
         if (statisticsResult == null) {
-            log.error("statisticsResult is null");
+            LOGGER.error("statisticsResult is null");
             throw new IllegalArgumentException("statisticsResult can't be null");
         }
         StringBuilder stringBuilder = new StringBuilder();
@@ -120,7 +120,7 @@ public class AdocReportFormat implements ReportOutput {
         }
 
         String result = stringBuilder.toString();
-        log.info("AsciiDoc report created");
+        LOGGER.info("AsciiDoc report created");
         return result;
     }
 
