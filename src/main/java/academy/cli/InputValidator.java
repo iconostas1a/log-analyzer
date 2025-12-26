@@ -1,5 +1,6 @@
 package academy.cli;
 
+import academy.models.OutputFormat;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -46,6 +47,20 @@ public class InputValidator {
 
         if (Files.exists(output)) {
             throw new IllegalArgumentException("output file already exists: " + output);
+        }
+        String fileName = output.getFileName().toString().toLowerCase();
+
+        boolean supported = false;
+        for (OutputFormat f : OutputFormat.values()) {
+            String expectedExt = "." + f.name().toLowerCase();
+            if (fileName.endsWith(expectedExt)) {
+                supported = true;
+                break;
+            }
+        }
+
+        if (!supported) {
+            throw new IllegalArgumentException("output file extension isn't supported");
         }
     }
 
