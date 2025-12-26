@@ -77,7 +77,7 @@ public class InputValidator {
             throw new IllegalArgumentException("output file name is missing: " + output);
         }
 
-        String fileName = output.getFileName().toString().toLowerCase();
+        String fileName = fileNamePath.toString().toLowerCase();
 
         boolean supported = false;
         for (OutputFormat f : OutputFormat.values()) {
