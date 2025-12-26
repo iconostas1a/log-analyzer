@@ -95,11 +95,8 @@ public class PathArgumentResolver {
                         ? entry.normalize()
                         : directory.resolve(entry).normalize();
 
-                String ext = extractExtension(
-                        absoluteEntry.getFileName() != null
-                                ? absoluteEntry.getFileName().toString()
-                                : "");
-                validateExtension(ext);
+                Path fileNamePath = absoluteEntry.getFileName();
+                validateExtension(extractExtension(fileNamePath == null ? "" : fileNamePath.toString()));
 
                 readers.add(new LocalFileReader(absoluteEntry));
             }
