@@ -6,13 +6,18 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.stream.Stream;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class LocalFileReader implements LogReader {
+
+    private static final Logger log = LogManager.getLogger(LocalFileReader.class);
 
     private final Path path;
 
     public LocalFileReader(Path path) {
         if (path == null) {
+            log.error("path is null");
             throw new IllegalArgumentException("path is null");
         }
         this.path = path.toAbsolutePath().normalize();
@@ -20,17 +25,20 @@ public class LocalFileReader implements LogReader {
 
     @Override
     public Stream<String> readLogs() throws IOException {
+        log.info("reading logs from local file: {}", path);
 
         if (!Files.exists(path)) {
+            log.error("file doesn't exist: {}", path);
             throw new NoSuchFileException(path.toString());
         }
         if (!Files.isRegularFile(path)) {
+            log.error("path is not a regular file: {}", path);
             throw new IOException("path is not a regular file: " + path);
         }
         if (!Files.isReadable(path)) {
+            log.error("file is not readable: {}", path);
             throw new IOException("file is not readable: " + path);
         }
-
         return Files.lines(path);
     }
 

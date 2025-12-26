@@ -19,16 +19,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Callable;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 
 @Command(name = "Application Example", version = "Example 1.0", mixinStandardHelpOptions = true)
 public class Application implements Callable<Integer> {
 
+    private static final Logger log = LogManager.getLogger(Application.class);
+
     public static void main(String[] args) {
         CommandLine cmd = new CommandLine(new Application());
         cmd.setUnmatchedArgumentsAllowed(false);
         int exitCode = cmd.execute(args);
+
+        log.info("Application finished with exitCode={}", exitCode);
         System.exit(exitCode);
     }
 
@@ -45,9 +51,9 @@ public class Application implements Callable<Integer> {
             Path outputPath = options.getOutput();
             LocalDate from = options.getFrom() != null ? options.getFrom().toLocalDate() : null;
             LocalDate to = options.getTo() != null ? options.getTo().toLocalDate() : null;
-
             PathArgumentResolver resolver = new PathArgumentResolver();
             List<LogReader> readers = new ArrayList<>();
+
             for (String path : stringPaths) {
                 readers.addAll(resolver.resolvePathArguments(path));
             }
@@ -68,22 +74,27 @@ public class Application implements Callable<Integer> {
 
                 try (var logLines = reader.readLogs()) {
                     LocalDate finalFirstAvailableDate = firstAvailableDate;
+
                     logLines.forEach(line -> {
+                        if (line == null) {
+                            return;
+                        }
+
                         Optional<LogEntry> logEntryOpt = parser.parse(line.trim());
                         if (logEntryOpt.isPresent()) {
                             LogEntry logEntry = logEntryOpt.orElseThrow();
                             LocalDate entryDate = logEntry.timeLocal().toLocalDate();
-                            LocalDate effectiveFrom;
-                            if (from != null) {
-                                effectiveFrom = from;
-                            } else {
-                                effectiveFrom = finalFirstAvailableDate;
-                            }
+
+                            LocalDate effectiveFrom = (from != null) ? from : finalFirstAvailableDate;
+
                             if (shouldIncludeDate(entryDate, effectiveFrom, to)) {
                                 statisticCollector.accept(logEntry);
                             }
                         }
                     });
+                } catch (IOException e) {
+                    log.error("failed to read logs from source: {}", fileName, e);
+                    throw e;
                 }
             }
             fileNames.sort(String::compareTo);
@@ -92,17 +103,17 @@ public class Application implements Callable<Integer> {
             OutputWriter outputWriter = new OutputWriter();
             outputWriter.write(outputPath, reportOutput, statisticsResult);
 
+            log.info("report written to {}", outputPath);
             return 0;
 
         } catch (IllegalArgumentException e) {
-            System.err.println("invalid arguments: " + e.getMessage());
+            log.error("invalid arguments: {}", e.getMessage(), e);
             return 2;
         } catch (IOException e) {
-            System.err.println("I/O error: " + e.getMessage());
+            log.error("I/O error: {}", e.getMessage(), e);
             return 2;
         } catch (Exception e) {
-
-            System.err.println("unexpected error: " + e.getMessage());
+            log.error("unexpected error: {}", e.getMessage(), e);
             return 1;
         }
     }

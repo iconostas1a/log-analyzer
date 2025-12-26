@@ -6,11 +6,19 @@ import academy.models.StatisticsResult;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class MarkdownReportOutput implements ReportOutput {
 
+    private static final Logger log = LogManager.getLogger(MarkdownReportOutput.class);
+
     @Override
     public String format(StatisticsResult statisticsResult) {
+        if (statisticsResult == null) {
+            log.error("statisticsResult is null");
+            throw new IllegalArgumentException("statisticsResult can't be null");
+        }
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append("#### Общая информация\n\n");
         stringBuilder.append("|        Метрика        |     Значение |\n");
@@ -36,18 +44,22 @@ public class MarkdownReportOutput implements ReportOutput {
                 .append(" |\n\n");
 
         List<ResourceInfo> resources = statisticsResult.topResources();
-        stringBuilder.append("#### Запрашиваемые ресурсы\n\n");
-        stringBuilder.append("|     Ресурс      | Количество |\n");
-        stringBuilder.append("|:---------------:|-----------:|\n");
-        for (ResourceInfo r : resources) {
-            stringBuilder
-                    .append("| `")
-                    .append(r.resource())
-                    .append("` | ")
-                    .append(r.totalRequestsCount())
-                    .append(" |\n");
+        if (resources != null && !resources.isEmpty()) {
+            stringBuilder.append("#### Запрашиваемые ресурсы\n\n");
+            stringBuilder.append("|     Ресурс      | Количество |\n");
+            stringBuilder.append("|:---------------:|-----------:|\n");
+            for (ResourceInfo r : resources) {
+                stringBuilder
+                        .append("| `")
+                        .append(r.resource())
+                        .append("` | ")
+                        .append(r.totalRequestsCount())
+                        .append(" |\n");
+            }
+            stringBuilder.append("\n");
+        } else {
+            log.info("top resources section is empty)");
         }
-        stringBuilder.append("\n");
 
         Map<Integer, Long> codes = statisticsResult.responseCodeCounts();
         if (codes != null && !codes.isEmpty()) {
@@ -61,6 +73,8 @@ public class MarkdownReportOutput implements ReportOutput {
                     .append(e.getValue())
                     .append(" |\n"));
             stringBuilder.append("\n");
+        } else {
+            log.info("response codes section is empty");
         }
         List<DateInfo> dates = statisticsResult.requestsPerDate();
         if (dates != null && !dates.isEmpty()) {
@@ -81,6 +95,8 @@ public class MarkdownReportOutput implements ReportOutput {
                         .append(" |\n");
             }
             stringBuilder.append("\n");
+        } else {
+            log.info("skip requests-per-date section (empty)");
         }
 
         Set<String> protocols = statisticsResult.uniqueProtocols();
@@ -92,7 +108,9 @@ public class MarkdownReportOutput implements ReportOutput {
             stringBuilder.append("\n");
         }
 
-        return stringBuilder.toString();
+        String result = stringBuilder.toString();
+        log.info("Markdown report created");
+        return result;
     }
 
     public String getExtension() {

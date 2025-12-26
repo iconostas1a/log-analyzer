@@ -6,10 +6,20 @@ import academy.models.StatisticsResult;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class AdocReportFormat implements ReportOutput {
+
+    private static final Logger log = LogManager.getLogger(AdocReportFormat.class);
+
     @Override
     public String format(StatisticsResult statisticsResult) {
+
+        if (statisticsResult == null) {
+            log.error("statisticsResult is null");
+            throw new IllegalArgumentException("statisticsResult can't be null");
+        }
         StringBuilder stringBuilder = new StringBuilder();
 
         stringBuilder.append("== Общая информация\n\n");
@@ -109,7 +119,9 @@ public class AdocReportFormat implements ReportOutput {
             stringBuilder.append("\n");
         }
 
-        return stringBuilder.toString();
+        String result = stringBuilder.toString();
+        log.info("AsciiDoc report created");
+        return result;
     }
 
     public String getExtension() {

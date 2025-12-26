@@ -13,8 +13,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class StatisticCollector {
+
+    private static final Logger log = LogManager.getLogger(StatisticCollector.class);
+
     private long totalRequestsCount;
     private long responseSizeInBytes;
     private long maxResponseSize;
@@ -39,12 +44,18 @@ public class StatisticCollector {
         long bodyBytesSent = logEntry.bodyBytesSent();
         responseSizeInBytes += bodyBytesSent;
         allSizes.add(bodyBytesSent);
+
         if (bodyBytesSent > maxResponseSize) {
             maxResponseSize = bodyBytesSent;
         }
         int status = logEntry.status();
         responseCodeCounts.merge(status, 1, Integer::sum);
         String resource = logEntry.resource();
+        if (resource != null) {
+            resourceCounts.merge(resource, 1, Integer::sum);
+        } else {
+            log.debug("LogEntry resource is null");
+        }
 
         LocalDate date = logEntry.timeLocal().toLocalDate();
         requestsPerDate.merge(date, 1, Integer::sum);
@@ -52,25 +63,23 @@ public class StatisticCollector {
         String protocol = logEntry.protocol();
         if (protocol != null) {
             uniqueProtocols.add(protocol);
-        }
-
-        if (resource != null) {
-            resourceCounts.merge(resource, 1, Integer::sum);
+        } else {
+            log.debug("LogEntry protocol is null");
         }
     }
 
     public double getAverageSize() {
-        if (responseSizeInBytes == 0) {
+        if (totalRequestsCount == 0) {
             return 0.0;
-        } else {
-            return (double) responseSizeInBytes / (double) totalRequestsCount;
         }
+        return (double) responseSizeInBytes / (double) totalRequestsCount;
     }
 
     public double get95Percentile() {
         if (allSizes.isEmpty()) {
             return 0.0;
         }
+
         List<Long> sorted = new ArrayList<>(allSizes);
         Collections.sort(sorted);
         int n = sorted.size();
@@ -100,14 +109,17 @@ public class StatisticCollector {
     }
 
     public List<DateInfo> getRequestsPerDatePercent() {
+        if (totalRequestsCount == 0) {
+            return List.of();
+        }
+
         return requestsPerDate.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .map(e -> {
                     LocalDate date = e.getKey();
                     int count = e.getValue();
-                    double percent = (double) count / totalRequestsCount * 100.0;
-                    percent = Math.round(percent * 100.0) / 100.0;
-
+                    double percent = (double) count / (double) totalRequestsCount * 100.0;
+                    percent = roundToTwoDecimals(percent);
                     return new DateInfo(date, date.getDayOfWeek().name(), count, percent);
                 })
                 .collect(Collectors.toList());
