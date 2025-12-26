@@ -16,6 +16,7 @@ public class InputOptions {
     @CommandLine.Option(
             names = {"--format", "-f"},
             description = "formats for file output",
+            converter = OutputFormatConverter.class,
             required = true)
     private OutputFormat format;
 

@@ -5,6 +5,7 @@ import academy.cli.InputOptions;
 import academy.cli.InputValidator;
 import academy.factory.ReportOutputFactory;
 import academy.models.LogEntry;
+import academy.models.OutputFormat;
 import academy.models.StatisticsResult;
 import academy.output.OutputWriter;
 import academy.output.ReportOutput;
@@ -47,7 +48,7 @@ public class Application implements Callable<Integer> {
             new InputValidator().validate(options);
 
             List<String> stringPaths = options.getPaths();
-            String format = options.getFormat().name().toLowerCase();
+            OutputFormat format = options.getFormat();
             Path outputPath = options.getOutput();
             LocalDate from = options.getFrom() != null ? options.getFrom().toLocalDate() : null;
             LocalDate to = options.getTo() != null ? options.getTo().toLocalDate() : null;
