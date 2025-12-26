@@ -18,6 +18,7 @@ public class PathArgumentResolver {
     private static final Logger LOGGER = LogManager.getLogger(PathArgumentResolver.class);
 
     private static final Set<String> SUPPORTED_PROTOCOLS = Set.of("http", "https");
+    private static final Set<String> SUPPORTED_EXTENSIONS = Set.of("log", "txt");
 
     public List<LogReader> resolvePathArguments(String path) throws IOException {
         if (path == null) {
@@ -54,8 +55,14 @@ public class PathArgumentResolver {
                 LOGGER.error("local file does not exist: {} (pattern='{}')", path, pathPattern);
                 throw new NoSuchFileException("no files match pattern: " + pathPattern);
             }
+
+            String ext = extractExtension(
+                    path.getFileName() != null ? path.getFileName().toString() : "");
+            validateExtension(ext);
+
             return List.of(new LocalFileReader(path));
         }
+
         int slashIdx = pathPattern.lastIndexOf('/');
         String dir;
         String fileNamePattern;
@@ -91,6 +98,12 @@ public class PathArgumentResolver {
                         ? entry.normalize()
                         : directory.resolve(entry).normalize();
 
+                String ext = extractExtension(
+                        absoluteEntry.getFileName() != null
+                                ? absoluteEntry.getFileName().toString()
+                                : "");
+                validateExtension(ext);
+
                 readers.add(new LocalFileReader(absoluteEntry));
             }
         } catch (IOException e) {
@@ -106,7 +119,25 @@ public class PathArgumentResolver {
         return readers;
     }
 
+    private static String extractExtension(String fileName) {
+        if (fileName == null || fileName.isBlank()) {
+            return "";
+        }
+        int dotIndex = fileName.lastIndexOf('.');
+        if (dotIndex == -1 || dotIndex == fileName.length() - 1) {
+            return "";
+        }
+        return fileName.substring(dotIndex + 1).toLowerCase();
+    }
+
     private boolean containsWildcard(String path) {
         return path.contains("*") || path.contains("?") || path.contains("[") || path.contains("]");
+    }
+
+    private void validateExtension(String ext) {
+        if (!SUPPORTED_EXTENSIONS.contains(ext)) {
+            LOGGER.error("unsupported file extension: {}", ext);
+            throw new IllegalArgumentException("unsupported file extension: " + ext);
+        }
     }
 }

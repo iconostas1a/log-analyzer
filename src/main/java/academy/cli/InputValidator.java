@@ -10,12 +10,12 @@ import org.apache.logging.log4j.Logger;
 
 public class InputValidator {
 
-    private static final Logger log = LogManager.getLogger(InputValidator.class);
+    private static final Logger LOGGER = LogManager.getLogger(InputValidator.class);
 
     public void validate(InputOptions inputOptions) {
 
         if (inputOptions == null) {
-            log.error("InputOptions is null");
+            LOGGER.error("InputOptions is null");
             throw new IllegalArgumentException("inputOptions is null");
         }
 
@@ -29,13 +29,13 @@ public class InputValidator {
 
     private void validatePath(List<String> paths) {
         if (paths == null || paths.isEmpty()) {
-            log.error("Paths is empty");
+            LOGGER.error("Paths is empty");
             throw new IllegalArgumentException("empty argument");
         }
 
         for (String p : paths) {
             if (p == null || p.isBlank()) {
-                log.error("empty path");
+                LOGGER.error("empty path");
                 throw new IllegalArgumentException("empty path");
             }
         }
@@ -43,7 +43,7 @@ public class InputValidator {
 
     private void validateOutput(Path output) {
         if (output == null) {
-            log.error("output is null");
+            LOGGER.error("output is null");
             throw new IllegalArgumentException("output is null");
         }
 
@@ -53,28 +53,28 @@ public class InputValidator {
         }
 
         if (!Files.exists(parent)) {
-            log.error("output directory doesn't exist: {}", parent);
+            LOGGER.error("output directory doesn't exist: {}", parent);
             throw new IllegalArgumentException("output directory doesn't exist: " + parent);
         }
 
         if (!Files.isDirectory(parent)) {
-            log.error("parent isn't a directory: {}", parent);
+            LOGGER.error("parent isn't a directory: {}", parent);
             throw new IllegalArgumentException("parent isn't a directory: " + parent);
         }
 
         if (!Files.isWritable(parent)) {
-            log.error("output directory isn't writable: {}", parent);
+            LOGGER.error("output directory isn't writable: {}", parent);
             throw new IllegalArgumentException("output directory isn't writable: " + parent);
         }
 
         if (Files.exists(output)) {
-            log.error("output file already exists: {}", output);
+            LOGGER.error("output file already exists: {}", output);
             throw new IllegalArgumentException("output file already exists: " + output);
         }
 
         Path fileNamePath = output.getFileName();
         if (fileNamePath == null) {
-            log.error("output file name is missing: {}", output);
+            LOGGER.error("output file name is missing: {}", output);
             throw new IllegalArgumentException("output file name is missing: " + output);
         }
 
@@ -90,7 +90,7 @@ public class InputValidator {
         }
 
         if (!supported) {
-            log.error("output file extension isn't supported: {}", fileName);
+            LOGGER.error("output file extension isn't supported: {}", fileName);
             throw new IllegalArgumentException("output file extension isn't supported");
         }
     }
@@ -115,7 +115,7 @@ public class InputValidator {
 
     private void validateDates(LocalDate from, LocalDate to) {
         if (from != null && to != null && !from.isBefore(to) && !from.equals(to)) {
-            log.error("from={} must be < to={}", from, to);
+            LOGGER.error("from={} must be < to={}", from, to);
             throw new IllegalArgumentException("--from must be < --to");
         }
     }
